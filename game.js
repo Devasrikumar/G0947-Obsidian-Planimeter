@@ -508,9 +508,33 @@
   }
 
   function drawGrid(w, h) {
-    ctx.strokeStyle = 'rgba(157, 107, 255, 0.06)';
-    ctx.lineWidth = 1;
     const step = 40;
+
+    // Highlight grid cells inside active trace or captured polygons
+    if (tracePoints.length >= 3 || capturedPolygons.length > 0) {
+      for (let x = 0; x < w; x += step) {
+        for (let y = 0; y < h; y += step) {
+          const center = { x: x + step * 0.5, y: y + step * 0.5 };
+          let isSelected = tracePoints.length >= 3 && pointInPolygon(center, tracePoints);
+          let isCaptured = !isSelected && capturedPolygons.some(p => pointInPolygon(center, p.points));
+
+          if (isSelected) {
+            ctx.fillStyle = 'rgba(255, 184, 77, 0.22)';
+            ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
+            ctx.strokeStyle = 'rgba(255, 184, 77, 0.55)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 1, y + 1, step - 2, step - 2);
+          } else if (isCaptured) {
+            ctx.fillStyle = 'rgba(77, 238, 234, 0.14)';
+            ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
+          }
+        }
+      }
+    }
+
+    // Clear square grid lines across the quarry
+    ctx.strokeStyle = 'rgba(157, 107, 255, 0.18)';
+    ctx.lineWidth = 1;
     for (let x = 0; x < w; x += step) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
@@ -739,6 +763,21 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.stroke();
+
+      // Dashed closing guide line connecting ending point back to starting point
+      if (tracePoints.length > 2) {
+        const startPt = tracePoints[0];
+        const endPt = tracePoints[tracePoints.length - 1];
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(endPt.x, endPt.y);
+        ctx.lineTo(startPt.x, startPt.y);
+        ctx.strokeStyle = 'rgba(255, 184, 77, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Start node indicator
       const start = tracePoints[0];
