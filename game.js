@@ -22,9 +22,14 @@
   const btnMute = document.getElementById('btn-mute');
   const btnReset = document.getElementById('btn-reset');
   const btnLevels = document.getElementById('btn-levels');
+  const btnMainMenu = document.getElementById('btn-main-menu');
+  const btnStartGame = document.getElementById('btn-start-game');
+  const btnMenuLevels = document.getElementById('btn-menu-levels');
   const btnRetry = document.getElementById('btn-retry');
+  const btnModalMenu = document.getElementById('btn-modal-menu');
   const btnNext = document.getElementById('btn-next');
   const btnCloseLevels = document.getElementById('btn-close-levels');
+  const mainMenuEl = document.getElementById('main-menu');
 
   // Conversion: 200 px^2 = 1.0 u^2
   const PX_PER_UNIT = 200;
@@ -1912,6 +1917,23 @@
 
   btnReset.addEventListener('click', () => loadSector(currentSectorIdx));
   btnRetry.addEventListener('click', () => loadSector(currentSectorIdx));
+  btnStartGame.addEventListener('click', () => {
+    mainMenuEl.classList.add('hidden');
+    loadSector(0);
+  });
+  btnMainMenu.addEventListener('click', () => {
+    overlayEl.classList.add('hidden');
+    levelSelectEl.classList.add('hidden');
+    mainMenuEl.classList.remove('hidden');
+  });
+  btnModalMenu.addEventListener('click', () => {
+    overlayEl.classList.add('hidden');
+    mainMenuEl.classList.remove('hidden');
+  });
+  btnMenuLevels.addEventListener('click', () => {
+    mainMenuEl.classList.add('hidden');
+    btnLevels.click();
+  });
   btnNext.addEventListener('click', () => {
     if (currentSectorIdx < SECTORS.length - 1) {
       loadSector(currentSectorIdx + 1);
