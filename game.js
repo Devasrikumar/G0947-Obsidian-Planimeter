@@ -764,6 +764,21 @@
       ctx.lineJoin = 'round';
       ctx.stroke();
 
+      // Dashed closing guide line connecting ending point back to starting point
+      if (tracePoints.length > 2) {
+        const startPt = tracePoints[0];
+        const endPt = tracePoints[tracePoints.length - 1];
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(endPt.x, endPt.y);
+        ctx.lineTo(startPt.x, startPt.y);
+        ctx.strokeStyle = 'rgba(255, 184, 77, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Start node indicator
       const start = tracePoints[0];
       ctx.beginPath();
