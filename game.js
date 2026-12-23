@@ -119,7 +119,7 @@
   const SECTORS = [
     {
       name: 'Sector I: The First Vein',
-      targetArea: 100.0,
+      targets: [100.0, 60.0],
       timeLimit: 60,
       vents: [],
       cleavagePlanes: [
@@ -137,7 +137,7 @@
   },
     {
       name: 'Sector II: Twin Magma Vents',
-      targetArea: 125.0,
+      targets: [125.0, 75.0],
       timeLimit: 50,
       vents: [
         { x: 0.38, y: 0.5, r: 42 },
@@ -161,7 +161,7 @@
   },
     {
       name: 'Sector III: The Basalt Ring',
-      targetArea: 150.0,
+      targets: [150.0, 80.0],
       timeLimit: 45,
       vents: [
         { x: 0.5, y: 0.5, r: 58 },
@@ -183,7 +183,7 @@
   },
     {
       name: 'Sector IV: Shifting Cinders',
-      targetArea: 90.0,
+      targets: [90.0, 55.0],
       timeLimit: 40,
       vents: [
         { x: 0.35, y: 0.35, r: 36, dx: 0.08, dy: 0, speed: 1.4 },
@@ -204,7 +204,7 @@
   },
     {
       name: 'Sector V: Heart of the Caldera',
-      targetArea: 180.0,
+      targets: [180.0, 95.0],
       timeLimit: 35,
       vents: [
         { x: 0.5, y: 0.32, r: 40 },
@@ -228,6 +228,7 @@
   ];
 
   let currentSectorIdx = 0;
+  let completedTargets = [false, false];
   let score = 0;
   let isDrawing = false;
   let isKeyboardTracing = false;
@@ -456,8 +457,9 @@
   function loadSector(idx) {
     currentSectorIdx = idx;
     const sector = SECTORS[idx];
+    completedTargets = sector.targets.map(() => false);
     levelNameEl.textContent = sector.name;
-    targetAreaEl.textContent = `${sector.targetArea.toFixed(1)} u²`;
+    targetAreaEl.textContent = `A:${sector.targets[0].toFixed(0)} ○ · B:${sector.targets[1].toFixed(0)} ○`;
     currentAreaEl.textContent = '0.0 u²';
     accuracyEl.textContent = '—';
     accuracyEl.style.color = '';
@@ -1554,27 +1556,30 @@
   }
 
     // Draw Obsidian Crystals & Grid Target Indicators
-    const targetAreaVal = SECTORS[currentSectorIdx].targetArea;
+    const targets = SECTORS[currentSectorIdx].targets;
     SECTORS[currentSectorIdx].crystals.forEach((c, idx) => {
       const cx = c.x * w;
       const cy = c.y * h;
       const pulse = Math.sin(time * 3 + idx) * 2;
       const distToPlayer = Math.hypot(cx - player.x, cy - player.y);
       const visibility = Math.max(0.18, 1 - Math.max(0, distToPlayer - 160) / 360 * fogDensity * 1.4);
+      const isDone = idx < targets.length && completedTargets[idx];
 
       // Target beacon ring on the grid
       ctx.save();
       ctx.globalAlpha = visibility;
       ctx.beginPath();
       ctx.arc(cx, cy, 24 + pulse * 1.5, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255, 184, 77, 0.45)';
+      ctx.strokeStyle = isDone ? 'rgba(74, 222, 128, 0.7)' : 'rgba(255, 184, 77, 0.45)';
       ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 4]);
       ctx.stroke();
       ctx.setLineDash([]);
 
       // Target area label badge
-      const label = idx === 0 ? `TARGET: ${targetAreaVal.toFixed(0)} u²` : `VEIN ${idx + 1}`;
+      const label = idx < targets.length
+        ? `${idx === 0 ? 'A' : 'B'}: ${targets[idx].toFixed(0)} u² ${isDone ? '✓' : ''}`
+        : `VEIN ${idx + 1}`;
       ctx.font = '600 11px "Segoe UI", sans-serif';
       const textW = ctx.measureText(label).width + 12;
       ctx.fillStyle = 'rgba(19, 17, 28, 0.85)';
@@ -1619,8 +1624,18 @@
     // Draw active trace
     if (tracePoints.length > 0) {
       const areaU = computePolygonArea(tracePoints) / PX_PER_UNIT;
-      const target = SECTORS[currentSectorIdx].targetArea;
-      const err = Math.abs(areaU - target) / target;
+      const activeTargets = SECTORS[currentSectorIdx].targets;
+      let target = activeTargets[0];
+      let err = Infinity;
+      activeTargets.forEach((t, i) => {
+        if (!completedTargets[i]) {
+          const e = Math.abs(areaU - t) / t;
+          if (e < err) {
+            err = e;
+            target = t;
+          }
+        }
+      });
 
       currentAreaEl.textContent = `${areaU.toFixed(1)} u²`;
       if (tracePoints.length > 5) {
@@ -1841,7 +1856,7 @@
     SECTORS.forEach((s, idx) => {
       const item = document.createElement('div');
       item.className = `level-item ${idx === currentSectorIdx ? 'active' : ''}`;
-      item.innerHTML = `<span>${s.name}</span><span>${s.targetArea.toFixed(0)} u²</span>`;
+      item.innerHTML = `<span>${s.name}</span><span>${s.targets[0].toFixed(0)} &amp; ${s.targets[1].toFixed(0)} u²</span>`;
       item.addEventListener('click', () => loadSector(idx));
       levelListEl.appendChild(item);
       // Drifting volcanic fog banks
