@@ -1226,6 +1226,29 @@
     }));
   }
 
+  function distToSegment(p, v, w) {
+    const l2 = (w.x - v.x) ** 2 + (w.y - v.y) ** 2;
+    if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
+    let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
+  }
+
+  function isPlayerBlocked(nx, ny) {
+    const playerRadius = 12;
+    const vents = getActiveVents();
+    for (const v of vents) {
+      if (Math.hypot(nx - v.x, ny - v.y) < v.r + playerRadius) return true;
+    }
+    const planes = getActiveCleavagePlanes();
+    for (const pl of planes) {
+      if (distToSegment({ x: nx, y: ny }, { x: pl.x1, y: pl.y1 }, { x: pl.x2, y: pl.y2 }) < playerRadius + 4) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function updatePlayer(dt, w, h) {
     let dx = 0;
     let dy = 0;
