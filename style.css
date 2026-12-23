@@ -200,6 +200,16 @@ button:active {
   opacity: 0;
 }
 
+.toast.success {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.toast.error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .overlay {
   position: absolute;
   inset: 0;

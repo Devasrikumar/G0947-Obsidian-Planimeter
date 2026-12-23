@@ -151,11 +151,14 @@
   };
   const keys = {};
 
-  function showToast(msg) {
+  function showToast(msg, status = 'neutral') {
     toastEl.textContent = msg;
-    toastEl.classList.remove('hidden');
+    toastEl.classList.remove('hidden', 'success', 'error');
+    if (status === 'success' || status === 'error') {
+      toastEl.classList.add(status);
+    }
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => toastEl.classList.add('hidden'), 2200);
+    toastTimeout = setTimeout(() => toastEl.classList.add('hidden'), 2400);
   }
 
   function resizeCanvas() {
@@ -363,6 +366,8 @@
     if (tracePoints.length < 10) {
       tracePoints = [];
       currentAreaEl.textContent = '0.0 u²';
+      playShatterSound();
+      showToast('Incomplete boundary! Trace a larger closed loop.', 'error');
       return;
     }
 
@@ -373,7 +378,7 @@
         tracePoints = [];
         currentAreaEl.textContent = '0.0 u²';
         playShatterSound();
-        showToast('Magma Vent enclosed! Territory unstable.');
+        showToast('Incorrect: Magma Vent enclosed! Territory unstable.', 'error');
         return;
       }
     }
@@ -410,8 +415,10 @@
       });
       tracePoints = [];
       playCaptureSound(isExact);
+      showToast('Correct! Exact territory captured.', 'success');
 
-      modalTitleEl.textContent = isExact ? 'Exact Obsidian Capture!' : 'Territory Captured!';
+      modalTitleEl.textContent = 'Exact Obsidian Capture!';
+      modalTitleEl.style.color = '#4ade80';
       modalDescEl.textContent = isExact
         ? 'Masterful planimetry. The volcanic glass sealed with near-zero variance.'
         : 'Territory secured within acceptable quarry tolerances.';
@@ -426,7 +433,7 @@
     } else {
       playShatterSound();
       const diff = areaU > target ? 'too large' : 'too small';
-      showToast(`Area ${diff} (${areaU.toFixed(1)} u² vs ${target.toFixed(1)} u²). Try again!`);
+      showToast(`Incorrect area: ${diff} (${areaU.toFixed(1)} u² vs ${target.toFixed(1)} u²).`, 'error');
       tracePoints = [];
       currentAreaEl.textContent = '0.0 u²';
     }
