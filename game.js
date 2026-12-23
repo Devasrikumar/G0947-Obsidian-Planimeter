@@ -135,9 +135,10 @@
     }));
   },
     {
-      name: 'Sector II: Twin Magma Vents',
+      name: 'Sector II: Dual Targets',
       targets: [125.0, 75.0],
-      timeLimit: 50,
+      timeLimit: 45,
+      splitLane: true,
       vents: [
         { x: 0.38, y: 0.5, r: 42 },
         { x: 0.62, y: 0.5, r: 42 }
