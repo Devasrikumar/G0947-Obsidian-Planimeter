@@ -118,13 +118,12 @@
   // Quarry Sectors (normalized coordinates 0..1 relative to canvas)
   const SECTORS = [
     {
-      name: 'Sector I: The First Vein',
+      name: 'Sector I: Guided Training',
       targets: [100.0, 60.0],
-      timeLimit: 60,
+      timeLimit: 90,
+      isTraining: true,
       vents: [],
-      cleavagePlanes: [
-        { x1: 0.28, y1: 0.24, x2: 0.28, y2: 0.76 }
-      ],
+      cleavagePlanes: [],
       crystals: [{ x: 0.5, y: 0.5 }]
       // Drifting volcanic fog banks
     fogClouds = Array.from({ length: 8 }, (_, i) => ({
@@ -1747,6 +1746,30 @@
       vy: (Math.random() - 0.5) * 6
     }));
   }
+
+    // Guided Training instructions for Level 1
+    if (SECTORS[currentSectorIdx].isTraining) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(19, 17, 28, 0.86)';
+      ctx.strokeStyle = 'rgba(157, 107, 255, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(16, 16, 330, 82, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffb84d';
+      ctx.font = '700 12px "Segoe UI", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('GUIDED TRAINING — CALM QUARRY', 28, 36);
+
+      ctx.fillStyle = '#f0ecf9';
+      ctx.font = '12px "Segoe UI", sans-serif';
+      ctx.fillText('1. Move: Use WASD / Arrows to explore the grid.', 28, 55);
+      ctx.fillText('2. Trace: Click & drag (or Space) around grid cells.', 28, 72);
+      ctx.fillText('3. Seal: Return to the start node to match Target A & B.', 28, 89);
+      ctx.restore();
+    }
 
     drawPlayer();
 
