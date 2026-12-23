@@ -1442,6 +1442,17 @@
     drawQuarryEnvironment(w, h);
     drawGrid(w, h);
 
+    // Split-Lane System indicator for advanced sectors
+    if (SECTORS[currentSectorIdx].splitLane) {
+      ctx.save();
+      ctx.font = '700 11px "Segoe UI", sans-serif';
+      ctx.fillStyle = 'rgba(157, 107, 255, 0.55)';
+      ctx.textAlign = 'center';
+      ctx.fillText('LEFT QUARRY LANE', w * 0.25, 22);
+      ctx.fillText('RIGHT QUARRY LANE', w * 0.75, 22);
+      ctx.restore();
+    }
+
     // Update & draw embers
     for (const e of embers) {
       e.y += e.vy;
