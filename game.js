@@ -8,6 +8,8 @@
   const currentAreaEl = document.getElementById('current-area');
   const accuracyEl = document.getElementById('accuracy-display');
   const timerEl = document.getElementById('timer-display');
+  const objectivesEl = document.getElementById('objectives-display');
+  const progressFillEl = document.getElementById('progress-fill');
   const scoreEl = document.getElementById('score-display');
   const toastEl = document.getElementById('toast');
   const overlayEl = document.getElementById('overlay');
@@ -485,6 +487,8 @@
     fogDensity = 0.12;
     timerEl.textContent = `${sectorTimeLeft}s`;
     timerEl.style.color = '';
+    objectivesEl.textContent = `0 / ${sector.targets.length}`;
+    progressFillEl.style.width = '0%';
     player.x = (canvas.clientWidth || 1000) * 0.5;
     player.y = (canvas.clientHeight || 700) * 0.5;
     overlayEl.classList.add('hidden');
