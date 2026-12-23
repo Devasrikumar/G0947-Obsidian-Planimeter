@@ -827,11 +827,42 @@
       ctx.restore();
     }
 
-    // Draw Obsidian Crystals
-    for (const c of SECTORS[currentSectorIdx].crystals) {
+    // Draw Obsidian Crystals & Grid Target Indicators
+    const targetAreaVal = SECTORS[currentSectorIdx].targetArea;
+    SECTORS[currentSectorIdx].crystals.forEach((c, idx) => {
       const cx = c.x * w;
       const cy = c.y * h;
-      const pulse = Math.sin(time * 3) * 2;
+      const pulse = Math.sin(time * 3 + idx) * 2;
+
+      // Target beacon ring on the grid
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24 + pulse * 1.5, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255, 184, 77, 0.45)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Target area label badge
+      const label = idx === 0 ? `TARGET: ${targetAreaVal.toFixed(0)} u²` : `VEIN ${idx + 1}`;
+      ctx.font = '600 11px "Segoe UI", sans-serif';
+      const textW = ctx.measureText(label).width + 12;
+      ctx.fillStyle = 'rgba(19, 17, 28, 0.85)';
+      ctx.strokeStyle = 'rgba(255, 184, 77, 0.6)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(cx - textW * 0.5, cy - 38, textW, 18, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffb84d';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, cy - 29);
+      ctx.restore();
+
+      // Crystal diamond
       ctx.save();
       ctx.translate(cx, cy);
       ctx.beginPath();
@@ -846,7 +877,7 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
-    }
+    });
 
     // Draw active trace
     if (tracePoints.length > 0) {
