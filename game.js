@@ -1470,11 +1470,14 @@
         isKeyboardTracing = false;
         tracePoints = [];
         playShatterSound();
-        modalTitleEl.textContent = 'Engulfed by Fog!';
+        modalTitleEl.textContent = 'Game Over — Engulfed by Fog!';
         modalTitleEl.style.color = '#f87171';
-        modalDescEl.textContent = 'Time expired before the obsidian territory could be sealed.';
+        modalDescEl.textContent = 'Time expired before all obsidian territories could be sealed.';
+        const doneCount = completedTargets.filter(Boolean).length;
         modalStatsEl.innerHTML = `
-          <div><strong>Target:</strong> ${SECTORS[currentSectorIdx].targetArea.toFixed(1)} u²</div>
+          <div><strong>Final Score:</strong> ${score}</div>
+          <div><strong>Level Progress:</strong> Sector ${currentSectorIdx + 1} / ${SECTORS.length}</div>
+          <div><strong>Targets:</strong> ${doneCount} / ${SECTORS[currentSectorIdx].targets.length}</div>
           <div><strong>Status:</strong> Time Expired</div>
         `;
         btnNext.style.display = 'none';
