@@ -210,13 +210,20 @@
     }));
   },
     {
-      name: 'Sector V: Heart of the Caldera',
-      targets: [180.0, 95.0],
+      name: 'Sector V: Final Planimeter Challenge',
+      targets: [164.0, 88.0],
       timeLimit: 35,
+      splitLane: true,
+      heavyFog: true,
       vents: [
         { x: 0.5, y: 0.32, r: 40 },
         { x: 0.34, y: 0.62, r: 40 },
         { x: 0.66, y: 0.62, r: 40 }
+      ],
+      cleavagePlanes: [
+        { x1: 0.5, y1: 0.05, x2: 0.5, y2: 0.95 },
+        { x1: 0.14, y1: 0.46, x2: 0.38, y2: 0.46 },
+        { x1: 0.62, y1: 0.46, x2: 0.86, y2: 0.46 }
       ],
       crystals: [
         { x: 0.5, y: 0.52 },
