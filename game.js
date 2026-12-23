@@ -139,6 +139,16 @@
   let time = 0;
   let toastTimeout = null;
 
+  // Playable Fantasy Explorer
+  const player = {
+    x: 0,
+    y: 0,
+    speed: 220,
+    facing: 1, // 1 = right, -1 = left
+    moving: false
+  };
+  const keys = {};
+
   function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.remove('hidden');
@@ -241,6 +251,8 @@
     tracePoints = [];
     capturedPolygons = [];
     isDrawing = false;
+    player.x = (canvas.clientWidth || 1000) * 0.5;
+    player.y = (canvas.clientHeight || 700) * 0.5;
     overlayEl.classList.add('hidden');
     levelSelectEl.classList.add('hidden');
   }
@@ -509,12 +521,102 @@
     }
   }
 
+  function updatePlayer(dt, w, h) {
+    let dx = 0;
+    let dy = 0;
+    if (keys['ArrowUp'] || keys['KeyW']) dy -= 1;
+    if (keys['ArrowDown'] || keys['KeyS']) dy += 1;
+    if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+    if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
+
+    player.moving = dx !== 0 || dy !== 0;
+    if (player.moving) {
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+      if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
+      player.x += dx * player.speed * dt;
+      player.y += dy * player.speed * dt;
+    }
+
+    // Keep character visible inside the quarry bounds
+    const margin = 20;
+    player.x = Math.max(margin, Math.min(w - margin, player.x));
+    player.y = Math.max(margin, Math.min(h - margin, player.y));
+  }
+
+  function drawPlayer() {
+    const bob = player.moving ? Math.sin(time * 14) * 2.5 : Math.sin(time * 3) * 1;
+    const px = player.x;
+    const py = player.y + bob;
+
+    ctx.save();
+    ctx.translate(px, py);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 14 - bob, 11, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Arcane lantern aura
+    const aura = ctx.createRadialGradient(player.facing * 11, -2, 2, player.facing * 11, -2, 22);
+    aura.addColorStop(0, 'rgba(77, 238, 234, 0.55)');
+    aura.addColorStop(1, 'rgba(77, 238, 234, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(player.facing * 11, -2, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Explorer cloak
+    ctx.fillStyle = '#2a2245';
+    ctx.strokeStyle = '#9d6bff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(10, 11);
+    ctx.lineTo(-10, 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Hood / Head
+    ctx.fillStyle = '#3b2f63';
+    ctx.beginPath();
+    ctx.arc(0, -10, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing eyes
+    ctx.fillStyle = '#4deeea';
+    ctx.beginPath();
+    ctx.arc(player.facing * 2.5, -10, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Planimeter staff & crystal tip
+    ctx.strokeStyle = '#ffb84d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(player.facing * 8, 11);
+    ctx.lineTo(player.facing * 11, -8);
+    ctx.stroke();
+
+    ctx.fillStyle = '#4deeea';
+    ctx.beginPath();
+    ctx.arc(player.facing * 11, -9, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
   function render() {
-    time += 0.016;
+    const dt = 0.016;
+    time += dt;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
 
+    updatePlayer(dt, w, h);
     drawQuarryEnvironment(w, h);
     drawGrid(w, h);
 
@@ -618,6 +720,7 @@
       ctx.stroke();
     }
 
+    drawPlayer();
     requestAnimationFrame(render);
   }
 
@@ -657,6 +760,16 @@
   });
 
   btnCloseLevels.addEventListener('click', () => levelSelectEl.classList.add('hidden'));
+
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    keys[e.code] = false;
+  });
 
   window.addEventListener('resize', () => {
     resizeCanvas();
