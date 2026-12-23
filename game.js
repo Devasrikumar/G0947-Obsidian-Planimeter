@@ -72,6 +72,9 @@
       name: 'Sector I: The First Vein',
       targetArea: 100.0,
       vents: [],
+      cleavagePlanes: [
+        { x1: 0.28, y1: 0.24, x2: 0.28, y2: 0.76 }
+      ],
       crystals: [{ x: 0.5, y: 0.5 }]
     },
     {
@@ -80,6 +83,9 @@
       vents: [
         { x: 0.38, y: 0.5, r: 42 },
         { x: 0.62, y: 0.5, r: 42 }
+      ],
+      cleavagePlanes: [
+        { x1: 0.5, y1: 0.15, x2: 0.5, y2: 0.38 }
       ],
       crystals: [
         { x: 0.5, y: 0.32 },
@@ -135,6 +141,7 @@
   let tracePoints = [];
   let capturedPolygons = [];
   let embers = [];
+  let shatterParticles = [];
   let quarryPlatforms = [];
   let lavaFissures = [];
   let rockyPaths = [];
