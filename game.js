@@ -120,6 +120,7 @@
     {
       name: 'Sector I: The First Vein',
       targetArea: 100.0,
+      timeLimit: 60,
       vents: [],
       cleavagePlanes: [
         { x1: 0.28, y1: 0.24, x2: 0.28, y2: 0.76 }
@@ -137,6 +138,7 @@
     {
       name: 'Sector II: Twin Magma Vents',
       targetArea: 125.0,
+      timeLimit: 50,
       vents: [
         { x: 0.38, y: 0.5, r: 42 },
         { x: 0.62, y: 0.5, r: 42 }
@@ -160,6 +162,7 @@
     {
       name: 'Sector III: The Basalt Ring',
       targetArea: 150.0,
+      timeLimit: 45,
       vents: [
         { x: 0.5, y: 0.5, r: 58 },
         { x: 0.25, y: 0.3, r: 30 },
@@ -181,6 +184,7 @@
     {
       name: 'Sector IV: Shifting Cinders',
       targetArea: 90.0,
+      timeLimit: 40,
       vents: [
         { x: 0.35, y: 0.35, r: 36, dx: 0.08, dy: 0, speed: 1.4 },
         { x: 0.65, y: 0.65, r: 36, dx: -0.08, dy: 0, speed: 1.4 }
@@ -201,6 +205,7 @@
     {
       name: 'Sector V: Heart of the Caldera',
       targetArea: 180.0,
+      timeLimit: 35,
       vents: [
         { x: 0.5, y: 0.32, r: 40 },
         { x: 0.34, y: 0.62, r: 40 },
@@ -460,9 +465,9 @@
     capturedPolygons = [];
     isDrawing = false;
     isKeyboardTracing = false;
-    sectorTimeLeft = 60;
+    sectorTimeLeft = sector.timeLimit || 60;
     fogDensity = 0.12;
-    timerEl.textContent = '60s';
+    timerEl.textContent = `${sectorTimeLeft}s`;
     timerEl.style.color = '';
     player.x = (canvas.clientWidth || 1000) * 0.5;
     player.y = (canvas.clientHeight || 700) * 0.5;
@@ -1408,8 +1413,9 @@
 
     const isPlaying = overlayEl.classList.contains('hidden') && levelSelectEl.classList.contains('hidden');
     if (isPlaying) {
+      const limit = SECTORS[currentSectorIdx].timeLimit || 60;
       sectorTimeLeft = Math.max(0, sectorTimeLeft - dt);
-      fogDensity = Math.min(0.82, 0.12 + (1 - sectorTimeLeft / 60) * 0.7);
+      fogDensity = Math.min(0.82, 0.12 + (1 - sectorTimeLeft / limit) * 0.7);
       timerEl.textContent = `${Math.ceil(sectorTimeLeft)}s`;
       timerEl.style.color = sectorTimeLeft <= 15 ? '#f87171' : sectorTimeLeft <= 30 ? '#ffb84d' : '';
 
