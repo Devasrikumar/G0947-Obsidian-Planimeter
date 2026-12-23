@@ -1,0 +1,527 @@
+(() => {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // HUD elements
+  const levelNameEl = document.getElementById('level-name');
+  const targetAreaEl = document.getElementById('target-area');
+  const currentAreaEl = document.getElementById('current-area');
+  const accuracyEl = document.getElementById('accuracy-display');
+  const scoreEl = document.getElementById('score-display');
+  const toastEl = document.getElementById('toast');
+  const overlayEl = document.getElementById('overlay');
+  const modalTitleEl = document.getElementById('modal-title');
+  const modalDescEl = document.getElementById('modal-desc');
+  const modalStatsEl = document.getElementById('modal-stats');
+  const levelSelectEl = document.getElementById('level-select');
+  const levelListEl = document.getElementById('level-list');
+
+  const btnMute = document.getElementById('btn-mute');
+  const btnReset = document.getElementById('btn-reset');
+  const btnLevels = document.getElementById('btn-levels');
+  const btnRetry = document.getElementById('btn-retry');
+  const btnNext = document.getElementById('btn-next');
+  const btnCloseLevels = document.getElementById('btn-close-levels');
+
+  // Conversion: 200 px^2 = 1.0 u^2
+  const PX_PER_UNIT = 200;
+  const EXACT_TOLERANCE = 0.03; // ±3%
+  const PASS_TOLERANCE = 0.10;  // ±10%
+
+  // Audio Synthesizer
+  let audioCtx = null;
+  let muted = false;
+
+  function playTone(freq, type = 'sine', duration = 0.15, vol = 0.08) {
+    if (muted) return;
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function playCaptureSound(isExact) {
+    if (isExact) {
+      playTone(523.25, 'triangle', 0.18, 0.1);
+      setTimeout(() => playTone(659.25, 'triangle', 0.18, 0.1), 90);
+      setTimeout(() => playTone(783.99, 'triangle', 0.3, 0.12), 180);
+    } else {
+      playTone(440, 'sine', 0.2, 0.09);
+      setTimeout(() => playTone(554.37, 'sine', 0.25, 0.09), 100);
+    }
+  }
+
+  function playShatterSound() {
+    playTone(130, 'sawtooth', 0.22, 0.1);
+    setTimeout(() => playTone(95, 'sawtooth', 0.25, 0.08), 70);
+  }
+
+  // Quarry Sectors (normalized coordinates 0..1 relative to canvas)
+  const SECTORS = [
+    {
+      name: 'Sector I: The First Vein',
+      targetArea: 100.0,
+      vents: [],
+      crystals: [{ x: 0.5, y: 0.5 }]
+    },
+    {
+      name: 'Sector II: Twin Magma Vents',
+      targetArea: 125.0,
+      vents: [
+        { x: 0.38, y: 0.5, r: 42 },
+        { x: 0.62, y: 0.5, r: 42 }
+      ],
+      crystals: [
+        { x: 0.5, y: 0.32 },
+        { x: 0.5, y: 0.68 }
+      ]
+    },
+    {
+      name: 'Sector III: The Basalt Ring',
+      targetArea: 150.0,
+      vents: [
+        { x: 0.5, y: 0.5, r: 58 },
+        { x: 0.25, y: 0.3, r: 30 },
+        { x: 0.75, y: 0.7, r: 30 }
+      ],
+      crystals: [
+        { x: 0.32, y: 0.65 },
+        { x: 0.68, y: 0.35 }
+      ]
+    },
+    {
+      name: 'Sector IV: Shifting Cinders',
+      targetArea: 90.0,
+      vents: [
+        { x: 0.35, y: 0.35, r: 36, dx: 0.08, dy: 0, speed: 1.4 },
+        { x: 0.65, y: 0.65, r: 36, dx: -0.08, dy: 0, speed: 1.4 }
+      ],
+      crystals: [
+        { x: 0.5, y: 0.5 },
+        { x: 0.25, y: 0.7 }
+      ]
+    },
+    {
+      name: 'Sector V: Heart of the Caldera',
+      targetArea: 180.0,
+      vents: [
+        { x: 0.5, y: 0.32, r: 40 },
+        { x: 0.34, y: 0.62, r: 40 },
+        { x: 0.66, y: 0.62, r: 40 }
+      ],
+      crystals: [
+        { x: 0.5, y: 0.52 },
+        { x: 0.22, y: 0.28 },
+        { x: 0.78, y: 0.28 }
+      ]
+    }
+  ];
+
+  let currentSectorIdx = 0;
+  let score = 0;
+  let isDrawing = false;
+  let tracePoints = [];
+  let capturedPolygons = [];
+  let embers = [];
+  let time = 0;
+  let toastTimeout = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.remove('hidden');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toastEl.classList.add('hidden'), 2200);
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function initEmbers() {
+    embers = Array.from({ length: 45 }, () => ({
+      x: Math.random() * canvas.clientWidth,
+      y: Math.random() * canvas.clientHeight,
+      r: 1 + Math.random() * 2.2,
+      vy: -0.2 - Math.random() * 0.5,
+      vx: (Math.random() - 0.5) * 0.3,
+      alpha: 0.2 + Math.random() * 0.5
+    }));
+  }
+
+  function loadSector(idx) {
+    currentSectorIdx = idx;
+    const sector = SECTORS[idx];
+    levelNameEl.textContent = sector.name;
+    targetAreaEl.textContent = `${sector.targetArea.toFixed(1)} u²`;
+    currentAreaEl.textContent = '0.0 u²';
+    accuracyEl.textContent = '—';
+    accuracyEl.style.color = '';
+    tracePoints = [];
+    capturedPolygons = [];
+    isDrawing = false;
+    overlayEl.classList.add('hidden');
+    levelSelectEl.classList.add('hidden');
+  }
+
+  // Shoelace formula for polygon area in px^2
+  function computePolygonArea(pts) {
+    if (pts.length < 3) return 0;
+    let sum = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      sum += a.x * b.y - b.x * a.y;
+    }
+    return Math.abs(sum) * 0.5;
+  }
+
+  function pointInPolygon(pt, vs) {
+    let inside = false;
+    for (let i = 0, j = vs.length - 1; i < vs.length; j = i++) {
+      const xi = vs[i].x, yi = vs[i].y;
+      const xj = vs[j].x, yj = vs[j].y;
+      const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+        (pt.x < (xj - xi) * (pt.y - yi) / (yj - yi + 1e-9) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function getActiveVents() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    return SECTORS[currentSectorIdx].vents.map(v => {
+      const ox = v.dx ? Math.sin(time * v.speed) * v.dx * w : 0;
+      const oy = v.dy ? Math.cos(time * v.speed) * v.dy * h : 0;
+      return {
+        x: v.x * w + ox,
+        y: v.y * h + oy,
+        r: v.r
+      };
+    });
+  }
+
+  function checkVentCollision(pt, vents) {
+    return vents.some(v => Math.hypot(pt.x - v.x, pt.y - v.y) <= v.r + 4);
+  }
+
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  function startTrace(e) {
+    if (!overlayEl.classList.contains('hidden') || !levelSelectEl.classList.contains('hidden')) return;
+    if (e.button === 2) {
+      tracePoints = [];
+      isDrawing = false;
+      return;
+    }
+    const pos = getPointerPos(e);
+    const vents = getActiveVents();
+    if (checkVentCollision(pos, vents)) {
+      playShatterSound();
+      showToast('Cannot start inside a Magma Vent!');
+      return;
+    }
+    isDrawing = true;
+    tracePoints = [pos];
+    playTone(280, 'sine', 0.08, 0.05);
+  }
+
+  function moveTrace(e) {
+    if (!isDrawing) return;
+    const pos = getPointerPos(e);
+    const last = tracePoints[tracePoints.length - 1];
+    if (Math.hypot(pos.x - last.x, pos.y - last.y) < 6) return;
+
+    const vents = getActiveVents();
+    if (checkVentCollision(pos, vents)) {
+      isDrawing = false;
+      tracePoints = [];
+      currentAreaEl.textContent = '0.0 u²';
+      playShatterSound();
+      showToast('Trace shattered on Magma Vent!');
+      return;
+    }
+
+    tracePoints.push(pos);
+
+    // Check if closed back to start node
+    if (tracePoints.length > 14) {
+      const start = tracePoints[0];
+      if (Math.hypot(pos.x - start.x, pos.y - start.y) < 22) {
+        finishTrace();
+      }
+    }
+  }
+
+  function finishTrace() {
+    if (!isDrawing) return;
+    isDrawing = false;
+
+    if (tracePoints.length < 10) {
+      tracePoints = [];
+      currentAreaEl.textContent = '0.0 u²';
+      return;
+    }
+
+    const vents = getActiveVents();
+    // Ensure no vent is enclosed inside the polygon
+    for (const v of vents) {
+      if (pointInPolygon({ x: v.x, y: v.y }, tracePoints)) {
+        tracePoints = [];
+        currentAreaEl.textContent = '0.0 u²';
+        playShatterSound();
+        showToast('Magma Vent enclosed! Territory unstable.');
+        return;
+      }
+    }
+
+    const areaPx = computePolygonArea(tracePoints);
+    const areaU = areaPx / PX_PER_UNIT;
+    const target = SECTORS[currentSectorIdx].targetArea;
+    const errorRatio = Math.abs(areaU - target) / target;
+    const accuracyPct = Math.max(0, (1 - errorRatio) * 100);
+
+    currentAreaEl.textContent = `${areaU.toFixed(1)} u²`;
+    accuracyEl.textContent = `${accuracyPct.toFixed(1)}%`;
+
+    if (errorRatio <= PASS_TOLERANCE) {
+      const isExact = errorRatio <= EXACT_TOLERANCE;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      let crystalsCaught = 0;
+      for (const c of SECTORS[currentSectorIdx].crystals) {
+        if (pointInPolygon({ x: c.x * w, y: c.y * h }, tracePoints)) {
+          crystalsCaught++;
+        }
+      }
+
+      const basePts = isExact ? 1000 : 500;
+      const crystalPts = crystalsCaught * 250;
+      const earned = basePts + crystalPts;
+      score += earned;
+      scoreEl.textContent = score;
+
+      capturedPolygons.push({
+        points: [...tracePoints],
+        exact: isExact
+      });
+      tracePoints = [];
+      playCaptureSound(isExact);
+
+      modalTitleEl.textContent = isExact ? 'Exact Obsidian Capture!' : 'Territory Captured!';
+      modalDescEl.textContent = isExact
+        ? 'Masterful planimetry. The volcanic glass sealed with near-zero variance.'
+        : 'Territory secured within acceptable quarry tolerances.';
+      modalStatsEl.innerHTML = `
+        <div><strong>Target:</strong> ${target.toFixed(1)} u²</div>
+        <div><strong>Captured:</strong> ${areaU.toFixed(1)} u²</div>
+        <div><strong>Accuracy:</strong> ${accuracyPct.toFixed(1)}%</div>
+        <div><strong>Crystals:</strong> +${crystalsCaught} (${earned} pts)</div>
+      `;
+      btnNext.style.display = currentSectorIdx < SECTORS.length - 1 ? 'inline-block' : 'none';
+      overlayEl.classList.remove('hidden');
+    } else {
+      playShatterSound();
+      const diff = areaU > target ? 'too large' : 'too small';
+      showToast(`Area ${diff} (${areaU.toFixed(1)} u² vs ${target.toFixed(1)} u²). Try again!`);
+      tracePoints = [];
+      currentAreaEl.textContent = '0.0 u²';
+    }
+  }
+
+  function drawGrid(w, h) {
+    ctx.strokeStyle = 'rgba(157, 107, 255, 0.06)';
+    ctx.lineWidth = 1;
+    const step = 40;
+    for (let x = 0; x < w; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+    for (let y = 0; y < h; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+  }
+
+  function render() {
+    time += 0.016;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    ctx.clearRect(0, 0, w, h);
+
+    drawGrid(w, h);
+
+    // Update & draw embers
+    for (const e of embers) {
+      e.y += e.vy;
+      e.x += e.vx;
+      if (e.y < -10) {
+        e.y = h + 10;
+        e.x = Math.random() * w;
+      }
+      ctx.fillStyle = `rgba(255, 140, 66, ${e.alpha})`;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw captured polygons
+    for (const poly of capturedPolygons) {
+      ctx.beginPath();
+      poly.points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.fillStyle = poly.exact ? 'rgba(77, 238, 234, 0.16)' : 'rgba(157, 107, 255, 0.16)';
+      ctx.fill();
+      ctx.strokeStyle = poly.exact ? '#4deeea' : '#9d6bff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // Draw Magma Vents
+    const vents = getActiveVents();
+    for (const v of vents) {
+      const grad = ctx.createRadialGradient(v.x, v.y, v.r * 0.2, v.x, v.y, v.r);
+      grad.addColorStop(0, '#ffdf6b');
+      grad.addColorStop(0.55, '#ff5722');
+      grad.addColorStop(1, 'rgba(120, 20, 10, 0.2)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 107, 43, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Draw Obsidian Crystals
+    for (const c of SECTORS[currentSectorIdx].crystals) {
+      const cx = c.x * w;
+      const cy = c.y * h;
+      const pulse = Math.sin(time * 3) * 2;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      ctx.moveTo(0, -14 - pulse);
+      ctx.lineTo(10 + pulse * 0.5, 0);
+      ctx.lineTo(0, 14 + pulse);
+      ctx.lineTo(-10 - pulse * 0.5, 0);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(157, 107, 255, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = '#e0ccff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw active trace
+    if (tracePoints.length > 0) {
+      const areaU = computePolygonArea(tracePoints) / PX_PER_UNIT;
+      const target = SECTORS[currentSectorIdx].targetArea;
+      const err = Math.abs(areaU - target) / target;
+
+      currentAreaEl.textContent = `${areaU.toFixed(1)} u²`;
+      if (tracePoints.length > 5) {
+        const acc = Math.max(0, (1 - err) * 100);
+        accuracyEl.textContent = `${acc.toFixed(1)}%`;
+        accuracyEl.style.color = err <= EXACT_TOLERANCE ? '#4deeea' : err <= PASS_TOLERANCE ? '#4ade80' : '#ffb84d';
+      }
+
+      let strokeColor = '#ffb84d';
+      if (err <= EXACT_TOLERANCE) strokeColor = '#4deeea';
+      else if (areaU > target * (1 + PASS_TOLERANCE)) strokeColor = '#f87171';
+
+      ctx.beginPath();
+      tracePoints.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      // Start node indicator
+      const start = tracePoints[0];
+      ctx.beginPath();
+      ctx.arc(start.x, start.y, 8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 184, 77, 0.35)';
+      ctx.fill();
+      ctx.strokeStyle = '#ffb84d';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  // Event Listeners
+  canvas.addEventListener('mousedown', startTrace);
+  window.addEventListener('mousemove', moveTrace);
+  window.addEventListener('mouseup', finishTrace);
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('touchstart', e => { e.preventDefault(); startTrace(e); }, { passive: false });
+  window.addEventListener('touchmove', e => { moveTrace(e); }, { passive: false });
+  window.addEventListener('touchend', finishTrace);
+
+  btnMute.addEventListener('click', () => {
+    muted = !muted;
+    btnMute.textContent = muted ? '🔇' : '🔊';
+  });
+
+  btnReset.addEventListener('click', () => loadSector(currentSectorIdx));
+  btnRetry.addEventListener('click', () => loadSector(currentSectorIdx));
+  btnNext.addEventListener('click', () => {
+    if (currentSectorIdx < SECTORS.length - 1) {
+      loadSector(currentSectorIdx + 1);
+    }
+  });
+
+  btnLevels.addEventListener('click', () => {
+    levelListEl.innerHTML = '';
+    SECTORS.forEach((s, idx) => {
+      const item = document.createElement('div');
+      item.className = `level-item ${idx === currentSectorIdx ? 'active' : ''}`;
+      item.innerHTML = `<span>${s.name}</span><span>${s.targetArea.toFixed(0)} u²</span>`;
+      item.addEventListener('click', () => loadSector(idx));
+      levelListEl.appendChild(item);
+    });
+    levelSelectEl.classList.remove('hidden');
+  });
+
+  btnCloseLevels.addEventListener('click', () => levelSelectEl.classList.add('hidden'));
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    initEmbers();
+  });
+
+  // Init
+  resizeCanvas();
+  initEmbers();
+  loadSector(0);
+  requestAnimationFrame(render);
+})();
