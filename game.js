@@ -1263,8 +1263,10 @@
       dx /= len;
       dy /= len;
       if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
-      player.x += dx * player.speed * dt;
-      player.y += dy * player.speed * dt;
+      const nextX = player.x + dx * player.speed * dt;
+      const nextY = player.y + dy * player.speed * dt;
+      if (!isPlayerBlocked(nextX, player.y)) player.x = nextX;
+      if (!isPlayerBlocked(player.x, nextY)) player.y = nextY;
       wheelAngle += 0.25;
       // Drifting volcanic fog banks
     fogClouds = Array.from({ length: 8 }, (_, i) => ({
