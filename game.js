@@ -188,9 +188,10 @@
     }));
   },
     {
-      name: 'Sector IV: Shifting Cinders',
-      targets: [90.0, 55.0],
-      timeLimit: 40,
+      name: 'Sector IV: Foggy Territory',
+      targets: [92.0, 58.0],
+      timeLimit: 35,
+      heavyFog: true,
       vents: [
         { x: 0.35, y: 0.35, r: 36, dx: 0.08, dy: 0, speed: 1.4 },
         { x: 0.65, y: 0.65, r: 36, dx: -0.08, dy: 0, speed: 1.4 }
@@ -1422,8 +1423,9 @@
     const isPlaying = overlayEl.classList.contains('hidden') && levelSelectEl.classList.contains('hidden');
     if (isPlaying) {
       const limit = SECTORS[currentSectorIdx].timeLimit || 60;
+      const baseFog = SECTORS[currentSectorIdx].heavyFog ? 0.28 : 0.12;
       sectorTimeLeft = Math.max(0, sectorTimeLeft - dt);
-      fogDensity = Math.min(0.82, 0.12 + (1 - sectorTimeLeft / limit) * 0.7);
+      fogDensity = Math.min(0.9, baseFog + (1 - sectorTimeLeft / limit) * 0.65);
       timerEl.textContent = `${Math.ceil(sectorTimeLeft)}s`;
       timerEl.style.color = sectorTimeLeft <= 15 ? '#f87171' : sectorTimeLeft <= 30 ? '#ffb84d' : '';
 
@@ -1579,7 +1581,8 @@
       const cy = c.y * h;
       const pulse = Math.sin(time * 3 + idx) * 2;
       const distToPlayer = Math.hypot(cx - player.x, cy - player.y);
-      const visibility = Math.max(0.18, 1 - Math.max(0, distToPlayer - 160) / 360 * fogDensity * 1.4);
+      const fadeStart = SECTORS[currentSectorIdx].heavyFog ? 110 : 160;
+      const visibility = Math.max(0.08, 1 - Math.max(0, distToPlayer - fadeStart) / 300 * fogDensity * 1.5);
       const isDone = idx < targets.length && completedTargets[idx];
 
       // Target beacon ring on the grid
