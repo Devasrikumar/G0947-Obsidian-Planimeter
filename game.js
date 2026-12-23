@@ -7,6 +7,7 @@
   const targetAreaEl = document.getElementById('target-area');
   const currentAreaEl = document.getElementById('current-area');
   const accuracyEl = document.getElementById('accuracy-display');
+  const timerEl = document.getElementById('timer-display');
   const scoreEl = document.getElementById('score-display');
   const toastEl = document.getElementById('toast');
   const overlayEl = document.getElementById('overlay');
@@ -36,7 +37,15 @@
     if (muted) return;
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -48,6 +57,14 @@
     gain.connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function playCaptureSound(isExact) {
@@ -55,15 +72,47 @@
       playTone(523.25, 'triangle', 0.18, 0.1);
       setTimeout(() => playTone(659.25, 'triangle', 0.18, 0.1), 90);
       setTimeout(() => playTone(783.99, 'triangle', 0.3, 0.12), 180);
-    } else {
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  } else {
       playTone(440, 'sine', 0.2, 0.09);
       setTimeout(() => playTone(554.37, 'sine', 0.25, 0.09), 100);
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function playShatterSound() {
     playTone(130, 'sawtooth', 0.22, 0.1);
     setTimeout(() => playTone(95, 'sawtooth', 0.25, 0.08), 70);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   // Quarry Sectors (normalized coordinates 0..1 relative to canvas)
@@ -76,7 +125,15 @@
         { x1: 0.28, y1: 0.24, x2: 0.28, y2: 0.76 }
       ],
       crystals: [{ x: 0.5, y: 0.5 }]
-    },
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  },
     {
       name: 'Sector II: Twin Magma Vents',
       targetArea: 125.0,
@@ -91,7 +148,15 @@
         { x: 0.5, y: 0.32 },
         { x: 0.5, y: 0.68 }
       ]
-    },
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  },
     {
       name: 'Sector III: The Basalt Ring',
       targetArea: 150.0,
@@ -104,7 +169,15 @@
         { x: 0.32, y: 0.65 },
         { x: 0.68, y: 0.35 }
       ]
-    },
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  },
     {
       name: 'Sector IV: Shifting Cinders',
       targetArea: 90.0,
@@ -116,7 +189,15 @@
         { x: 0.5, y: 0.5 },
         { x: 0.25, y: 0.7 }
       ]
-    },
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  },
     {
       name: 'Sector V: Heart of the Caldera',
       targetArea: 180.0,
@@ -130,7 +211,15 @@
         { x: 0.22, y: 0.28 },
         { x: 0.78, y: 0.28 }
       ]
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
   ];
 
   let currentSectorIdx = 0;
@@ -142,6 +231,9 @@
   let capturedPolygons = [];
   let embers = [];
   let shatterParticles = [];
+  let fogClouds = [];
+  let sectorTimeLeft = 60;
+  let fogDensity = 0.15;
   let quarryPlatforms = [];
   let lavaFissures = [];
   let rockyPaths = [];
@@ -155,6 +247,14 @@
     speed: 220,
     facing: 1, // 1 = right, -1 = left
     moving: false
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   };
   const keys = {};
 
@@ -163,9 +263,25 @@
     toastEl.classList.remove('hidden', 'success', 'error');
     if (status === 'success' || status === 'error') {
       toastEl.classList.add(status);
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function resizeCanvas() {
@@ -174,6 +290,14 @@
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function initEmbers() {
@@ -184,6 +308,22 @@
       vy: -0.2 - Math.random() * 0.5,
       vx: (Math.random() - 0.5) * 0.3,
       alpha: 0.2 + Math.random() * 0.5
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }));
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
     }));
   }
 
@@ -224,10 +364,34 @@
         pts.push({
           x: p.cx + Math.cos(angle) * p.rx * jitter,
           y: p.cy + Math.sin(angle) * p.ry * jitter
-        });
-      }
+          // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  });
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
       return { cx: p.cx, cy: p.cy, pts };
-    });
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  });
 
     // Rocky basalt stepping paths connecting platforms to the central caldera
     rockyPaths = [];
@@ -247,9 +411,41 @@
           y: node.y + (center.y - node.y) * t + Math.cos(i * 1.7) * 8,
           r: 8 + (i % 3) * 4,
           rot: i * 0.7
-        });
-      }
-    }
+          // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  });
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function loadSector(idx) {
@@ -264,10 +460,22 @@
     capturedPolygons = [];
     isDrawing = false;
     isKeyboardTracing = false;
+    sectorTimeLeft = 60;
+    fogDensity = 0.12;
+    timerEl.textContent = '60s';
+    timerEl.style.color = '';
     player.x = (canvas.clientWidth || 1000) * 0.5;
     player.y = (canvas.clientHeight || 700) * 0.5;
     overlayEl.classList.add('hidden');
     levelSelectEl.classList.add('hidden');
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   // Shoelace formula for polygon area in px^2
@@ -278,8 +486,24 @@
       const a = pts[i];
       const b = pts[(i + 1) % pts.length];
       sum += a.x * b.y - b.x * a.y;
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     return Math.abs(sum) * 0.5;
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function pointInPolygon(pt, vs) {
@@ -290,8 +514,24 @@
       const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
         (pt.x < (xj - xi) * (pt.y - yi) / (yj - yi + 1e-9) + xi);
       if (intersect) inside = !inside;
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     return inside;
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function getActiveVents() {
@@ -304,12 +544,44 @@
         x: v.x * w + ox,
         y: v.y * h + oy,
         r: v.r
-      };
-    });
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  };
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  });
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function checkVentCollision(pt, vents) {
     return vents.some(v => Math.hypot(pt.x - v.x, pt.y - v.y) <= v.r + 4);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function getActiveCleavagePlanes() {
@@ -321,12 +593,36 @@
       y1: p.y1 * h,
       x2: p.x2 * w,
       y2: p.y2 * h
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }));
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
     }));
   }
 
   function segmentsIntersect(a, b, c, d) {
     const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
     return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function checkCleavageCollision(p1, p2) {
@@ -334,9 +630,33 @@
     for (const pl of planes) {
       if (segmentsIntersect(p1, p2, { x: pl.x1, y: pl.y1 }, { x: pl.x2, y: pl.y2 })) {
         return true;
-      }
-    }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     return false;
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function spawnShatterEffect(x, y) {
@@ -351,8 +671,32 @@
         size: 3 + Math.random() * 4,
         life: 1.0,
         color: i % 2 === 0 ? '#f87171' : '#c084fc'
-      });
-    }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  });
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function getPointerPos(e) {
@@ -360,6 +704,14 @@
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
     return { x: clientX - rect.left, y: clientY - rect.top };
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function startTrace(e) {
@@ -368,17 +720,41 @@
       tracePoints = [];
       isDrawing = false;
       return;
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     const pos = getPointerPos(e);
     const vents = getActiveVents();
     if (checkVentCollision(pos, vents)) {
       playShatterSound();
       showToast('Cannot start inside a Magma Vent!');
       return;
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     isDrawing = true;
     tracePoints = [pos];
     playTone(280, 'sine', 0.08, 0.05);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function moveTrace(e) {
@@ -396,7 +772,15 @@
       playShatterSound();
       showToast('Trace shattered on Magma Vent!', 'error');
       return;
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     if (checkCleavageCollision(last, pos)) {
       isDrawing = false;
@@ -406,7 +790,15 @@
       playShatterSound();
       showToast('Path blocked by Shattering Cleavage Plane!', 'error');
       return;
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     tracePoints.push(pos);
     wheelAngle += 0.35;
@@ -416,8 +808,32 @@
       const start = tracePoints[0];
       if (Math.hypot(pos.x - start.x, pos.y - start.y) < 22) {
         finishTrace();
-      }
-    }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function finishTrace() {
@@ -430,7 +846,15 @@
       playShatterSound();
       showToast('Incomplete boundary! Trace a larger closed loop.', 'error');
       return;
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     const vents = getActiveVents();
     // Ensure no vent is enclosed inside the polygon
@@ -441,8 +865,24 @@
         playShatterSound();
         showToast('Incorrect: Magma Vent enclosed! Territory unstable.', 'error');
         return;
-      }
-    }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     const areaPx = computePolygonArea(tracePoints);
     const areaU = areaPx / PX_PER_UNIT;
@@ -461,8 +901,24 @@
       for (const c of SECTORS[currentSectorIdx].crystals) {
         if (pointInPolygon({ x: c.x * w, y: c.y * h }, tracePoints)) {
           crystalsCaught++;
-        }
-      }
+          // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
       const basePts = isExact ? 1000 : 500;
       const crystalPts = crystalsCaught * 250;
@@ -473,7 +929,15 @@
       capturedPolygons.push({
         points: [...tracePoints],
         exact: isExact
-      });
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  });
       tracePoints = [];
       playCaptureSound(isExact);
       showToast('Correct! Exact territory captured.', 'success');
@@ -491,13 +955,37 @@
       `;
       btnNext.style.display = currentSectorIdx < SECTORS.length - 1 ? 'inline-block' : 'none';
       overlayEl.classList.remove('hidden');
-    } else {
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  } else {
       playShatterSound();
       const diff = areaU > target ? 'too large' : 'too small';
       showToast(`Incorrect area: ${diff} (${areaU.toFixed(1)} u² vs ${target.toFixed(1)} u²).`, 'error');
       tracePoints = [];
       currentAreaEl.textContent = '0.0 u²';
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function drawQuarryEnvironment(w, h) {
@@ -518,7 +1006,15 @@
       ctx.strokeStyle = `rgba(255, 165, 50, ${0.45 * lavaPulse})`;
       ctx.lineWidth = 7;
       ctx.stroke();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     ctx.restore();
 
     // 2. Rocky Basalt Paths
@@ -534,7 +1030,15 @@
       ctx.fill();
       ctx.stroke();
       ctx.restore();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     // 3. Dark Obsidian Platforms
     for (const plat of quarryPlatforms) {
@@ -565,7 +1069,15 @@
       ctx.lineWidth = 1;
       ctx.stroke();
       ctx.restore();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     // 4. Mysterious Fantasy Mist Vignette
     const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
@@ -573,6 +1085,14 @@
     vig.addColorStop(1, 'rgba(5, 4, 9, 0.65)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, w, h);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function drawGrid(w, h) {
@@ -592,13 +1112,53 @@
             ctx.strokeStyle = 'rgba(255, 184, 77, 0.55)';
             ctx.lineWidth = 1;
             ctx.strokeRect(x + 1, y + 1, step - 2, step - 2);
-          } else if (isCaptured) {
+            // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  } else if (isCaptured) {
             ctx.fillStyle = 'rgba(77, 238, 234, 0.14)';
             ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
-          }
-        }
-      }
-    }
+            // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+          // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     // Clear square grid lines across the quarry
     ctx.strokeStyle = 'rgba(157, 107, 255, 0.18)';
@@ -608,13 +1168,37 @@
       ctx.moveTo(x, 0);
       ctx.lineTo(x, h);
       ctx.stroke();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     for (let y = 0; y < h; y += step) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(w, y);
       ctx.stroke();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function updatePlayer(dt, w, h) {
@@ -634,7 +1218,15 @@
       player.x += dx * player.speed * dt;
       player.y += dy * player.speed * dt;
       wheelAngle += 0.25;
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     // Keep character visible inside the quarry bounds
     const margin = 20;
@@ -656,7 +1248,15 @@
           playShatterSound();
           showToast('Planimeter wheel shattered on Magma Vent!', 'error');
           return;
-        }
+          // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
         if (last && checkCleavageCollision(last, pos)) {
           isKeyboardTracing = false;
           isDrawing = false;
@@ -666,17 +1266,65 @@
           playShatterSound();
           showToast('Path blocked by Shattering Cleavage Plane!', 'error');
           return;
-        }
+          // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
         tracePoints.push(pos);
         if (tracePoints.length > 14) {
           const start = tracePoints[0];
           if (Math.hypot(pos.x - start.x, pos.y - start.y) < 22) {
             isKeyboardTracing = false;
             finishTrace();
-          }
-        }
-      }
-    }
+            // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+          // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function drawPlayer() {
@@ -741,6 +1389,14 @@
     ctx.fill();
 
     ctx.restore();
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   function render() {
@@ -749,6 +1405,30 @@
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
+
+    const isPlaying = overlayEl.classList.contains('hidden') && levelSelectEl.classList.contains('hidden');
+    if (isPlaying) {
+      sectorTimeLeft = Math.max(0, sectorTimeLeft - dt);
+      fogDensity = Math.min(0.82, 0.12 + (1 - sectorTimeLeft / 60) * 0.7);
+      timerEl.textContent = `${Math.ceil(sectorTimeLeft)}s`;
+      timerEl.style.color = sectorTimeLeft <= 15 ? '#f87171' : sectorTimeLeft <= 30 ? '#ffb84d' : '';
+
+      if (sectorTimeLeft <= 0) {
+        isDrawing = false;
+        isKeyboardTracing = false;
+        tracePoints = [];
+        playShatterSound();
+        modalTitleEl.textContent = 'Engulfed by Fog!';
+        modalTitleEl.style.color = '#f87171';
+        modalDescEl.textContent = 'Time expired before the obsidian territory could be sealed.';
+        modalStatsEl.innerHTML = `
+          <div><strong>Target:</strong> ${SECTORS[currentSectorIdx].targetArea.toFixed(1)} u²</div>
+          <div><strong>Status:</strong> Time Expired</div>
+        `;
+        btnNext.style.display = 'none';
+        overlayEl.classList.remove('hidden');
+      }
+    }
 
     updatePlayer(dt, w, h);
     drawQuarryEnvironment(w, h);
@@ -761,12 +1441,28 @@
       if (e.y < -10) {
         e.y = h + 10;
         e.x = Math.random() * w;
-      }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
       ctx.fillStyle = `rgba(255, 140, 66, ${e.alpha})`;
       ctx.beginPath();
       ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
       ctx.fill();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     // Draw captured polygons
     for (const poly of capturedPolygons) {
@@ -778,7 +1474,15 @@
       ctx.strokeStyle = poly.exact ? '#4deeea' : '#9d6bff';
       ctx.lineWidth = 2.5;
       ctx.stroke();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     // Draw Magma Vents
     const vents = getActiveVents();
@@ -795,7 +1499,15 @@
       ctx.strokeStyle = 'rgba(255, 107, 43, 0.7)';
       ctx.lineWidth = 2;
       ctx.stroke();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     // Draw Shattering Cleavage Planes
     const planes = getActiveCleavagePlanes();
@@ -825,7 +1537,15 @@
       ctx.arc(pl.x2, pl.y2, 5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     // Draw Obsidian Crystals & Grid Target Indicators
     const targetAreaVal = SECTORS[currentSectorIdx].targetArea;
@@ -833,9 +1553,12 @@
       const cx = c.x * w;
       const cy = c.y * h;
       const pulse = Math.sin(time * 3 + idx) * 2;
+      const distToPlayer = Math.hypot(cx - player.x, cy - player.y);
+      const visibility = Math.max(0.18, 1 - Math.max(0, distToPlayer - 160) / 360 * fogDensity * 1.4);
 
       // Target beacon ring on the grid
       ctx.save();
+      ctx.globalAlpha = visibility;
       ctx.beginPath();
       ctx.arc(cx, cy, 24 + pulse * 1.5, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(255, 184, 77, 0.45)';
@@ -877,7 +1600,15 @@
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.restore();
-    });
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  });
 
     // Draw active trace
     if (tracePoints.length > 0) {
@@ -890,7 +1621,15 @@
         const acc = Math.max(0, (1 - err) * 100);
         accuracyEl.textContent = `${acc.toFixed(1)}%`;
         accuracyEl.style.color = err <= EXACT_TOLERANCE ? '#4deeea' : err <= PASS_TOLERANCE ? '#4ade80' : '#ffb84d';
-      }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
       let strokeColor = '#ffb84d';
       if (err <= EXACT_TOLERANCE) strokeColor = '#4deeea';
@@ -917,7 +1656,15 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
-      }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
       // Start node indicator
       const start = tracePoints[0];
@@ -949,11 +1696,46 @@
         ctx.strokeStyle = 'rgba(224, 204, 255, 0.7)';
         ctx.lineWidth = 1.2;
         ctx.stroke();
-      }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
       ctx.restore();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     drawPlayer();
+
+    // Draw Drifting Fog across the quarry
+    ctx.save();
+    for (const f of fogClouds) {
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      if (f.x - f.r > w) f.x = -f.r;
+      if (f.y < -f.r) f.y = h + f.r;
+      if (f.y > h + f.r) f.y = -f.r;
+
+      const grad = ctx.createRadialGradient(f.x, f.y, f.r * 0.1, f.x, f.y, f.r);
+      grad.addColorStop(0, `rgba(18, 15, 28, ${fogDensity * 0.75})`);
+      grad.addColorStop(1, 'rgba(18, 15, 28, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
 
     // Update & draw shatter shard particles
     for (let i = shatterParticles.length - 1; i >= 0; i--) {
@@ -964,7 +1746,15 @@
       if (sp.life <= 0) {
         shatterParticles.splice(i, 1);
         continue;
-      }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
       ctx.save();
       ctx.globalAlpha = sp.life;
       ctx.fillStyle = sp.color;
@@ -972,9 +1762,25 @@
       ctx.rotate(sp.life * 6);
       ctx.fillRect(-sp.size * 0.5, -sp.size * 0.5, sp.size, sp.size);
       ctx.restore();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
 
     requestAnimationFrame(render);
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   }
 
   // Event Listeners
@@ -990,6 +1796,14 @@
   btnMute.addEventListener('click', () => {
     muted = !muted;
     btnMute.textContent = muted ? '🔇' : '🔊';
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   });
 
   btnReset.addEventListener('click', () => loadSector(currentSectorIdx));
@@ -997,7 +1811,23 @@
   btnNext.addEventListener('click', () => {
     if (currentSectorIdx < SECTORS.length - 1) {
       loadSector(currentSectorIdx + 1);
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   });
 
   btnLevels.addEventListener('click', () => {
@@ -1008,8 +1838,24 @@
       item.innerHTML = `<span>${s.name}</span><span>${s.targetArea.toFixed(0)} u²</span>`;
       item.addEventListener('click', () => loadSector(idx));
       levelListEl.appendChild(item);
-    });
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  });
     levelSelectEl.classList.remove('hidden');
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   });
 
   btnCloseLevels.addEventListener('click', () => levelSelectEl.classList.add('hidden'));
@@ -1018,7 +1864,15 @@
     keys[e.code] = true;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
-    }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
     if ((e.code === 'Space' || e.code === 'Enter') && overlayEl.classList.contains('hidden') && levelSelectEl.classList.contains('hidden')) {
       if (!isKeyboardTracing) {
         const pos = { x: player.x, y: player.y };
@@ -1026,26 +1880,82 @@
           playShatterSound();
           showToast('Cannot start planimeter inside a Magma Vent!');
           return;
-        }
+          // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
         isKeyboardTracing = true;
         isDrawing = true;
         tracePoints = [pos];
         playTone(320, 'sine', 0.08, 0.06);
         showToast('Vitric-Edge Planimeter engaged! Move to trace.');
-      } else {
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  } else {
         isKeyboardTracing = false;
         finishTrace();
-      }
-    }
+        // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+      // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
+  }
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   });
   window.addEventListener('keyup', e => {
     keys[e.code] = false;
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   });
 
   window.addEventListener('resize', () => {
     resizeCanvas();
     initEmbers();
     initQuarryEnvironment();
+    // Drifting volcanic fog banks
+    fogClouds = Array.from({ length: 8 }, (_, i) => ({
+      x: (i / 8) * w,
+      y: Math.random() * h,
+      r: 140 + Math.random() * 120,
+      vx: 12 + Math.random() * 18,
+      vy: (Math.random() - 0.5) * 6
+    }));
   });
 
   // Init
