@@ -160,13 +160,19 @@
     }));
   },
     {
-      name: 'Sector III: The Basalt Ring',
-      targets: [150.0, 80.0],
-      timeLimit: 45,
+      name: 'Sector III: Shattered Quarry',
+      targets: [136.0, 68.0],
+      timeLimit: 40,
+      splitLane: true,
       vents: [
         { x: 0.5, y: 0.5, r: 58 },
         { x: 0.25, y: 0.3, r: 30 },
         { x: 0.75, y: 0.7, r: 30 }
+      ],
+      cleavagePlanes: [
+        { x1: 0.5, y1: 0.05, x2: 0.5, y2: 0.95 },
+        { x1: 0.12, y1: 0.48, x2: 0.36, y2: 0.48 },
+        { x1: 0.64, y1: 0.52, x2: 0.88, y2: 0.52 }
       ],
       crystals: [
         { x: 0.32, y: 0.65 },
