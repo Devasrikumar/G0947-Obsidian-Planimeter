@@ -387,8 +387,8 @@
     currentAreaEl.textContent = `${areaU.toFixed(1)} u²`;
     accuracyEl.textContent = `${accuracyPct.toFixed(1)}%`;
 
-    if (errorRatio <= PASS_TOLERANCE) {
-      const isExact = errorRatio <= EXACT_TOLERANCE;
+    if (errorRatio <= EXACT_TOLERANCE) {
+      const isExact = true;
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       let crystalsCaught = 0;
