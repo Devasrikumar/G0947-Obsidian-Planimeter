@@ -130,6 +130,8 @@
   let currentSectorIdx = 0;
   let score = 0;
   let isDrawing = false;
+  let isKeyboardTracing = false;
+  let wheelAngle = 0;
   let tracePoints = [];
   let capturedPolygons = [];
   let embers = [];
@@ -251,6 +253,7 @@
     tracePoints = [];
     capturedPolygons = [];
     isDrawing = false;
+    isKeyboardTracing = false;
     player.x = (canvas.clientWidth || 1000) * 0.5;
     player.y = (canvas.clientHeight || 700) * 0.5;
     overlayEl.classList.add('hidden');
@@ -342,6 +345,7 @@
     }
 
     tracePoints.push(pos);
+    wheelAngle += 0.35;
 
     // Check if closed back to start node
     if (tracePoints.length > 14) {
@@ -537,12 +541,39 @@
       if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
       player.x += dx * player.speed * dt;
       player.y += dy * player.speed * dt;
+      wheelAngle += 0.25;
     }
 
     // Keep character visible inside the quarry bounds
     const margin = 20;
     player.x = Math.max(margin, Math.min(w - margin, player.x));
     player.y = Math.max(margin, Math.min(h - margin, player.y));
+
+    // Keyboard vitric-edge planimeter tracing
+    if (isKeyboardTracing && player.moving) {
+      const pos = { x: player.x, y: player.y };
+      const last = tracePoints[tracePoints.length - 1];
+      if (!last || Math.hypot(pos.x - last.x, pos.y - last.y) >= 8) {
+        const vents = getActiveVents();
+        if (checkVentCollision(pos, vents)) {
+          isKeyboardTracing = false;
+          isDrawing = false;
+          tracePoints = [];
+          currentAreaEl.textContent = '0.0 u²';
+          playShatterSound();
+          showToast('Planimeter wheel shattered on Magma Vent!');
+          return;
+        }
+        tracePoints.push(pos);
+        if (tracePoints.length > 14) {
+          const start = tracePoints[0];
+          if (Math.hypot(pos.x - start.x, pos.y - start.y) < 22) {
+            isKeyboardTracing = false;
+            finishTrace();
+          }
+        }
+      }
+    }
   }
 
   function drawPlayer() {
@@ -718,6 +749,29 @@
       ctx.strokeStyle = '#ffb84d';
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      // Vitric-edge planimeter boundary wheel at active tip
+      const tip = tracePoints[tracePoints.length - 1];
+      ctx.save();
+      ctx.translate(tip.x, tip.y);
+      ctx.rotate(wheelAngle);
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(77, 238, 234, 0.18)';
+      ctx.fill();
+      ctx.strokeStyle = '#4deeea';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      for (let s = 0; s < 4; s++) {
+        const a = (s * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * -10, Math.sin(a) * -10);
+        ctx.lineTo(Math.cos(a) * 10, Math.sin(a) * 10);
+        ctx.strokeStyle = 'rgba(224, 204, 255, 0.7)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     drawPlayer();
@@ -763,8 +817,26 @@
 
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
       e.preventDefault();
+    }
+    if ((e.code === 'Space' || e.code === 'Enter') && overlayEl.classList.contains('hidden') && levelSelectEl.classList.contains('hidden')) {
+      if (!isKeyboardTracing) {
+        const pos = { x: player.x, y: player.y };
+        if (checkVentCollision(pos, getActiveVents())) {
+          playShatterSound();
+          showToast('Cannot start planimeter inside a Magma Vent!');
+          return;
+        }
+        isKeyboardTracing = true;
+        isDrawing = true;
+        tracePoints = [pos];
+        playTone(320, 'sine', 0.08, 0.06);
+        showToast('Vitric-Edge Planimeter engaged! Move to trace.');
+      } else {
+        isKeyboardTracing = false;
+        finishTrace();
+      }
     }
   });
   window.addEventListener('keyup', e => {
