@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian Planimeter — Volcanic Glass Quarry</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud-top">
+      <div class="brand">
+        <span class="gem-icon">◆</span>
+        <div>
+          <h1>OBSIDIAN PLANIMETER</h1>
+          <p class="subtitle" id="level-name">Sector I: The First Vein</p>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric-card">
+          <span class="label">TARGET AREA</span>
+          <span class="value" id="target-area">100.0 u²</span>
+        </div>
+        <div class="metric-card">
+          <span class="label">TRACED AREA</span>
+          <span class="value live" id="current-area">0.0 u²</span>
+        </div>
+        <div class="metric-card">
+          <span class="label">ACCURACY</span>
+          <span class="value" id="accuracy-display">—</span>
+        </div>
+        <div class="metric-card">
+          <span class="label">SCORE</span>
+          <span class="value" id="score-display">0</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btn-mute" class="btn-icon" title="Toggle Sound">🔊</button>
+        <button id="btn-reset" class="btn-secondary">Reset Sector</button>
+        <button id="btn-levels" class="btn-secondary">Sectors</button>
+      </div>
+    </header>
+
+    <main class="canvas-wrapper">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <div id="overlay" class="overlay hidden">
+        <div class="modal">
+          <h2 id="modal-title">Sector Complete!</h2>
+          <p id="modal-desc">Exact territory captured.</p>
+          <div id="modal-stats" class="modal-stats"></div>
+          <div class="modal-actions">
+            <button id="btn-retry" class="btn-secondary">Retry Sector</button>
+            <button id="btn-next" class="btn-primary">Next Sector →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="level-select" class="overlay hidden">
+        <div class="modal">
+          <h2>Select Quarry Sector</h2>
+          <div id="level-list" class="level-list"></div>
+          <div class="modal-actions">
+            <button id="btn-close-levels" class="btn-secondary">Close</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="hud-bottom">
+      <span><strong>Controls:</strong> Click &amp; drag to trace a closed boundary around obsidian territory. Return near the starting node to seal.</span>
+      <span id="tolerance-info">Exact: ±3.0% | Pass: ±10.0%</span>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
