@@ -72,6 +72,9 @@
       name: 'Sector I: The First Vein',
       targetArea: 100.0,
       vents: [],
+      cleavagePlanes: [
+        { x1: 0.28, y1: 0.24, x2: 0.28, y2: 0.76 }
+      ],
       crystals: [{ x: 0.5, y: 0.5 }]
     },
     {
@@ -80,6 +83,9 @@
       vents: [
         { x: 0.38, y: 0.5, r: 42 },
         { x: 0.62, y: 0.5, r: 42 }
+      ],
+      cleavagePlanes: [
+        { x1: 0.5, y1: 0.15, x2: 0.5, y2: 0.38 }
       ],
       crystals: [
         { x: 0.5, y: 0.32 },
@@ -135,6 +141,7 @@
   let tracePoints = [];
   let capturedPolygons = [];
   let embers = [];
+  let shatterParticles = [];
   let quarryPlatforms = [];
   let lavaFissures = [];
   let rockyPaths = [];
@@ -305,6 +312,49 @@
     return vents.some(v => Math.hypot(pt.x - v.x, pt.y - v.y) <= v.r + 4);
   }
 
+  function getActiveCleavagePlanes() {
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const planes = SECTORS[currentSectorIdx].cleavagePlanes || [];
+    return planes.map(p => ({
+      x1: p.x1 * w,
+      y1: p.y1 * h,
+      x2: p.x2 * w,
+      y2: p.y2 * h
+    }));
+  }
+
+  function segmentsIntersect(a, b, c, d) {
+    const ccw = (p1, p2, p3) => (p3.y - p1.y) * (p2.x - p1.x) > (p2.y - p1.y) * (p3.x - p1.x);
+    return ccw(a, c, d) !== ccw(b, c, d) && ccw(a, b, c) !== ccw(a, b, d);
+  }
+
+  function checkCleavageCollision(p1, p2) {
+    const planes = getActiveCleavagePlanes();
+    for (const pl of planes) {
+      if (segmentsIntersect(p1, p2, { x: pl.x1, y: pl.y1 }, { x: pl.x2, y: pl.y2 })) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function spawnShatterEffect(x, y) {
+    for (let i = 0; i < 18; i++) {
+      const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.4;
+      const speed = 1.5 + Math.random() * 3.5;
+      shatterParticles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 3 + Math.random() * 4,
+        life: 1.0,
+        color: i % 2 === 0 ? '#f87171' : '#c084fc'
+      });
+    }
+  }
+
   function getPointerPos(e) {
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -342,8 +392,19 @@
       isDrawing = false;
       tracePoints = [];
       currentAreaEl.textContent = '0.0 u²';
+      spawnShatterEffect(pos.x, pos.y);
       playShatterSound();
-      showToast('Trace shattered on Magma Vent!');
+      showToast('Trace shattered on Magma Vent!', 'error');
+      return;
+    }
+
+    if (checkCleavageCollision(last, pos)) {
+      isDrawing = false;
+      tracePoints = [];
+      currentAreaEl.textContent = '0.0 u²';
+      spawnShatterEffect(pos.x, pos.y);
+      playShatterSound();
+      showToast('Path blocked by Shattering Cleavage Plane!', 'error');
       return;
     }
 
@@ -591,8 +652,19 @@
           isDrawing = false;
           tracePoints = [];
           currentAreaEl.textContent = '0.0 u²';
+          spawnShatterEffect(pos.x, pos.y);
           playShatterSound();
-          showToast('Planimeter wheel shattered on Magma Vent!');
+          showToast('Planimeter wheel shattered on Magma Vent!', 'error');
+          return;
+        }
+        if (last && checkCleavageCollision(last, pos)) {
+          isKeyboardTracing = false;
+          isDrawing = false;
+          tracePoints = [];
+          currentAreaEl.textContent = '0.0 u²';
+          spawnShatterEffect(pos.x, pos.y);
+          playShatterSound();
+          showToast('Path blocked by Shattering Cleavage Plane!', 'error');
           return;
         }
         tracePoints.push(pos);
@@ -725,6 +797,36 @@
       ctx.stroke();
     }
 
+    // Draw Shattering Cleavage Planes
+    const planes = getActiveCleavagePlanes();
+    for (const pl of planes) {
+      ctx.save();
+      // Outer fracture glow
+      ctx.beginPath();
+      ctx.moveTo(pl.x1, pl.y1);
+      ctx.lineTo(pl.x2, pl.y2);
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.28)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Jagged crystalline core
+      ctx.setLineDash([10, 6]);
+      ctx.lineDashOffset = -time * 18;
+      ctx.strokeStyle = '#f87171';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Endpoint anchors
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#c084fc';
+      ctx.beginPath();
+      ctx.arc(pl.x1, pl.y1, 5, 0, Math.PI * 2);
+      ctx.arc(pl.x2, pl.y2, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Draw Obsidian Crystals
     for (const c of SECTORS[currentSectorIdx].crystals) {
       const cx = c.x * w;
@@ -821,6 +923,26 @@
     }
 
     drawPlayer();
+
+    // Update & draw shatter shard particles
+    for (let i = shatterParticles.length - 1; i >= 0; i--) {
+      const sp = shatterParticles[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.life -= 0.03;
+      if (sp.life <= 0) {
+        shatterParticles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = sp.life;
+      ctx.fillStyle = sp.color;
+      ctx.translate(sp.x, sp.y);
+      ctx.rotate(sp.life * 6);
+      ctx.fillRect(-sp.size * 0.5, -sp.size * 0.5, sp.size, sp.size);
+      ctx.restore();
+    }
+
     requestAnimationFrame(render);
   }
 
