@@ -133,8 +133,21 @@
   let tracePoints = [];
   let capturedPolygons = [];
   let embers = [];
+  let quarryPlatforms = [];
+  let lavaFissures = [];
+  let rockyPaths = [];
   let time = 0;
   let toastTimeout = null;
+
+  // Playable Fantasy Explorer
+  const player = {
+    x: 0,
+    y: 0,
+    speed: 220,
+    facing: 1, // 1 = right, -1 = left
+    moving: false
+  };
+  const keys = {};
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -162,6 +175,71 @@
     }));
   }
 
+  function initQuarryEnvironment() {
+    const w = canvas.clientWidth || 1000;
+    const h = canvas.clientHeight || 700;
+
+    // Glowing lava fissures snaking across the deep quarry floor
+    lavaFissures = [
+      [
+        { x: 0, y: h * 0.22 },
+        { x: w * 0.22, y: h * 0.28 },
+        { x: w * 0.45, y: h * 0.18 },
+        { x: w * 0.72, y: h * 0.32 },
+        { x: w, y: h * 0.24 }
+      ],
+      [
+        { x: 0, y: h * 0.78 },
+        { x: w * 0.28, y: h * 0.72 },
+        { x: w * 0.55, y: h * 0.84 },
+        { x: w * 0.8, y: h * 0.74 },
+        { x: w, y: h * 0.82 }
+      ]
+    ];
+
+    // Dark obsidian platforms (faceted volcanic glass slabs)
+    quarryPlatforms = [
+      { cx: w * 0.2, cy: h * 0.26, rx: 95, ry: 60, sides: 6, rot: 0.2 },
+      { cx: w * 0.8, cy: h * 0.28, rx: 105, ry: 65, sides: 7, rot: -0.3 },
+      { cx: w * 0.5, cy: h * 0.5, rx: 160, ry: 110, sides: 8, rot: 0.1 },
+      { cx: w * 0.22, cy: h * 0.74, rx: 100, ry: 62, sides: 6, rot: 0.4 },
+      { cx: w * 0.78, cy: h * 0.75, rx: 110, ry: 68, sides: 7, rot: -0.15 }
+    ].map(p => {
+      const pts = [];
+      for (let i = 0; i < p.sides; i++) {
+        const angle = p.rot + (i / p.sides) * Math.PI * 2;
+        const jitter = 0.88 + ((i * 37) % 10) * 0.02;
+        pts.push({
+          x: p.cx + Math.cos(angle) * p.rx * jitter,
+          y: p.cy + Math.sin(angle) * p.ry * jitter
+        });
+      }
+      return { cx: p.cx, cy: p.cy, pts };
+    });
+
+    // Rocky basalt stepping paths connecting platforms to the central caldera
+    rockyPaths = [];
+    const center = { x: w * 0.5, y: h * 0.5 };
+    const outerNodes = [
+      { x: w * 0.2, y: h * 0.26 },
+      { x: w * 0.8, y: h * 0.28 },
+      { x: w * 0.22, y: h * 0.74 },
+      { x: w * 0.78, y: h * 0.75 }
+    ];
+    for (const node of outerNodes) {
+      const steps = 6;
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        rockyPaths.push({
+          x: node.x + (center.x - node.x) * t + Math.sin(i * 2.1) * 10,
+          y: node.y + (center.y - node.y) * t + Math.cos(i * 1.7) * 8,
+          r: 8 + (i % 3) * 4,
+          rot: i * 0.7
+        });
+      }
+    }
+  }
+
   function loadSector(idx) {
     currentSectorIdx = idx;
     const sector = SECTORS[idx];
@@ -173,6 +251,8 @@
     tracePoints = [];
     capturedPolygons = [];
     isDrawing = false;
+    player.x = (canvas.clientWidth || 1000) * 0.5;
+    player.y = (canvas.clientHeight || 700) * 0.5;
     overlayEl.classList.add('hidden');
     levelSelectEl.classList.add('hidden');
   }
@@ -348,6 +428,81 @@
     }
   }
 
+  function drawQuarryEnvironment(w, h) {
+    // 1. Glowing Lava Fissures
+    const lavaPulse = 0.75 + Math.sin(time * 2.2) * 0.25;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const fissure of lavaFissures) {
+      // Outer magma glow
+      ctx.beginPath();
+      fissure.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.strokeStyle = `rgba(255, 72, 20, ${0.18 * lavaPulse})`;
+      ctx.lineWidth = 26;
+      ctx.stroke();
+
+      // Inner molten core
+      ctx.strokeStyle = `rgba(255, 165, 50, ${0.45 * lavaPulse})`;
+      ctx.lineWidth = 7;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Rocky Basalt Paths
+    for (const stone of rockyPaths) {
+      ctx.save();
+      ctx.translate(stone.x, stone.y);
+      ctx.rotate(stone.rot);
+      ctx.fillStyle = '#1d1a29';
+      ctx.strokeStyle = '#332d47';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, stone.r * 1.2, stone.r * 0.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 3. Dark Obsidian Platforms
+    for (const plat of quarryPlatforms) {
+      ctx.save();
+      ctx.beginPath();
+      plat.pts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      ctx.closePath();
+
+      // Volcanic glass gradient
+      const grad = ctx.createLinearGradient(plat.cx - 80, plat.cy - 60, plat.cx + 80, plat.cy + 60);
+      grad.addColorStop(0, 'rgba(26, 22, 38, 0.92)');
+      grad.addColorStop(0.5, 'rgba(14, 12, 22, 0.95)');
+      grad.addColorStop(1, 'rgba(34, 26, 52, 0.9)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Sharp obsidian rim highlight
+      ctx.strokeStyle = 'rgba(157, 107, 255, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Subtle inner glass facet line
+      ctx.beginPath();
+      ctx.moveTo(plat.pts[0].x, plat.pts[0].y);
+      ctx.lineTo(plat.cx, plat.cy);
+      ctx.lineTo(plat.pts[Math.floor(plat.pts.length / 2)].x, plat.pts[Math.floor(plat.pts.length / 2)].y);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Mysterious Fantasy Mist Vignette
+    const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.25, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+    vig.addColorStop(0, 'rgba(15, 12, 25, 0)');
+    vig.addColorStop(1, 'rgba(5, 4, 9, 0.65)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+  }
+
   function drawGrid(w, h) {
     ctx.strokeStyle = 'rgba(157, 107, 255, 0.06)';
     ctx.lineWidth = 1;
@@ -366,12 +521,103 @@
     }
   }
 
+  function updatePlayer(dt, w, h) {
+    let dx = 0;
+    let dy = 0;
+    if (keys['ArrowUp'] || keys['KeyW']) dy -= 1;
+    if (keys['ArrowDown'] || keys['KeyS']) dy += 1;
+    if (keys['ArrowLeft'] || keys['KeyA']) dx -= 1;
+    if (keys['ArrowRight'] || keys['KeyD']) dx += 1;
+
+    player.moving = dx !== 0 || dy !== 0;
+    if (player.moving) {
+      const len = Math.hypot(dx, dy);
+      dx /= len;
+      dy /= len;
+      if (dx !== 0) player.facing = dx > 0 ? 1 : -1;
+      player.x += dx * player.speed * dt;
+      player.y += dy * player.speed * dt;
+    }
+
+    // Keep character visible inside the quarry bounds
+    const margin = 20;
+    player.x = Math.max(margin, Math.min(w - margin, player.x));
+    player.y = Math.max(margin, Math.min(h - margin, player.y));
+  }
+
+  function drawPlayer() {
+    const bob = player.moving ? Math.sin(time * 14) * 2.5 : Math.sin(time * 3) * 1;
+    const px = player.x;
+    const py = player.y + bob;
+
+    ctx.save();
+    ctx.translate(px, py);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(0, 14 - bob, 11, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Arcane lantern aura
+    const aura = ctx.createRadialGradient(player.facing * 11, -2, 2, player.facing * 11, -2, 22);
+    aura.addColorStop(0, 'rgba(77, 238, 234, 0.55)');
+    aura.addColorStop(1, 'rgba(77, 238, 234, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(player.facing * 11, -2, 22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Explorer cloak
+    ctx.fillStyle = '#2a2245';
+    ctx.strokeStyle = '#9d6bff';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(10, 11);
+    ctx.lineTo(-10, 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Hood / Head
+    ctx.fillStyle = '#3b2f63';
+    ctx.beginPath();
+    ctx.arc(0, -10, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing eyes
+    ctx.fillStyle = '#4deeea';
+    ctx.beginPath();
+    ctx.arc(player.facing * 2.5, -10, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Planimeter staff & crystal tip
+    ctx.strokeStyle = '#ffb84d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(player.facing * 8, 11);
+    ctx.lineTo(player.facing * 11, -8);
+    ctx.stroke();
+
+    ctx.fillStyle = '#4deeea';
+    ctx.beginPath();
+    ctx.arc(player.facing * 11, -9, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
   function render() {
-    time += 0.016;
+    const dt = 0.016;
+    time += dt;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     ctx.clearRect(0, 0, w, h);
 
+    updatePlayer(dt, w, h);
+    drawQuarryEnvironment(w, h);
     drawGrid(w, h);
 
     // Update & draw embers
@@ -474,6 +720,7 @@
       ctx.stroke();
     }
 
+    drawPlayer();
     requestAnimationFrame(render);
   }
 
@@ -514,14 +761,26 @@
 
   btnCloseLevels.addEventListener('click', () => levelSelectEl.classList.add('hidden'));
 
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', e => {
+    keys[e.code] = false;
+  });
+
   window.addEventListener('resize', () => {
     resizeCanvas();
     initEmbers();
+    initQuarryEnvironment();
   });
 
   // Init
   resizeCanvas();
   initEmbers();
+  initQuarryEnvironment();
   loadSector(0);
   requestAnimationFrame(render);
 })();
